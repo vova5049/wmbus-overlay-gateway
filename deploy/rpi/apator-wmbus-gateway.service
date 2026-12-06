@@ -1,0 +1,18 @@
+[Unit]
+Description=Apator Wireless M-Bus gateway
+BindsTo=dev-apator_stlink.device
+After=dev-apator_stlink.device network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=apator-gateway
+Group=apator-gateway
+Environment=XDG_CONFIG_HOME=/etc/apator-gateway
+# Surowy zapis telegramów jest wyłączony. Włączenie: RAW_LOG w gateway.env.
+StateDirectory=apator-gateway
+StateDirectoryMode=0750
+EnvironmentFile=-/etc/apator-gateway/gateway.env
+ExecStart=/usr/local/lib/apator-gateway/run
+Restart=always
+RestartSec=5s

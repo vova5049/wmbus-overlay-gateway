@@ -1,0 +1,8 @@
+/var/lib/apator-gateway/telegrams.rtlwmbus {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

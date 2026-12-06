@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+
+gateway_dir="$(dirname -- "$0")"
+decoder="${WMBUSMETERS_BIN:-wmbusmeters}"
+openocd_bin="${OPENOCD_BIN:-openocd}"
+config_dir="${XDG_CONFIG_HOME:-/etc/apator-gateway}"
+
+if [[ ! "${STLINK_SERIAL:-}" =~ ^[[:xdigit:]]{24}$ ]]; then
+    echo "Podaj 24 znaki szesnastkowe numeru seryjnego ST-LINK w STLINK_SERIAL." >&2
+    exit 2
+fi
+
+export XDG_CONFIG_HOME="$config_dir"
+pipe_dir="$(mktemp -d)"
+children=()
+cleanup() {
+    if (( ${#children[@]} )); then
+        kill "${children[@]}" 2>/dev/null || true
+        # OpenOCD inside the Tcl monitor loop ignores SIGTERM (bench test).
+        sleep 2
+        kill -9 "${children[@]}" 2>/dev/null || true
+        pkill -9 -P $$ 2>/dev/null || true
+        wait "${children[@]}" 2>/dev/null || true
+    fi
+    rm -f -- "$pipe_dir/telegrams" "$pipe_dir/readings"
+    rmdir -- "$pipe_dir"
+}
+trap cleanup EXIT
+trap 'exit 143' TERM
+mkfifo "$pipe_dir/telegrams" "$pipe_dir/readings"
+
+"$openocd_bin" -f "$gateway_dir/apator_stm8l052c6.cfg" \
+    -f "$gateway_dir/apator_wmbus_gateway.tcl" \
+    -c "adapter serial $STLINK_SERIAL" -c apator_gateway_monitor |
+    if [[ -n "${RAW_LOG:-}" ]]; then tee -a "$RAW_LOG"; else cat; fi >"$pipe_dir/telegrams" &
+children+=("$!")
+"$decoder" --useconfig="$config_dir" <"$pipe_dir/telegrams" >"$pipe_dir/readings" &
+children+=("$!")
+python3 -u "$gateway_dir/publish_mqtt.py" <"$pipe_dir/readings" &
+children+=("$!")
+
+wait -n "${children[@]}"

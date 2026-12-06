@@ -1,0 +1,5 @@
+# Kalibracja do liczydła wodomierza. Jeden wiersz na nakładkę:
+# <id> <odczyt_liczydła_m3> <licznik_nakładki_m3_w_tej_samej_chwili>
+# total_m3 = liczydło + (nakładka − nakładka_w_chwili_odczytu).
+# Nakładka z kalibracją trafia do HA dopiero po pierwszym przyroście licznika.
+# 12345678  14.508 163.300

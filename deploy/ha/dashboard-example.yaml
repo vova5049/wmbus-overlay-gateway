@@ -1,0 +1,37 @@
+# Przykładowy pulpit „Woda” dla Home Assistant (tryb YAML albo edytor surowej konfiguracji).
+# Karta odbioru wybiera sama wszystkie sensory bramki (sensor.apator_*).
+# Zamień sensor.apator_12345678 na swoje encje. Źródła wody ustaw w Ustawienia → Panele → Energia.
+title: Woda
+views:
+  - title: Woda
+    path: woda
+    icon: mdi:water
+    cards:
+      - type: markdown
+        title: Odbiór radiowy
+        content: |-
+          | | Wodomierz | Ostatni telegram | Sygnał |
+          |:-:|:--|--:|--:|
+          {% for s in states.sensor | selectattr('entity_id', 'search', '^sensor\\.apator_') -%}
+          {%- set ts = s.attributes.timestamp -%}
+          {%- set rssi = s.attributes.rssi_dbm -%}
+          {%- set age = ((now() - as_datetime(ts)).total_seconds() / 60) | round(0) | int if ts else 9999 -%}
+          {%- if age > 45 -%}{%- set dot = '🔴' -%}
+          {%- elif age > 15 or (rssi is number and rssi < -95) -%}{%- set dot = '🟡' -%}
+          {%- else -%}{%- set dot = '🟢' -%}{%- endif -%}
+          | {{ dot }} | {{ s.name }} | {{ 'brak' if age == 9999 else (age ~ ' min temu') }} | {{ (rssi ~ ' dBm') if rssi is number else '–' }} |
+          {% endfor %}
+
+          🟢 odbiór OK · 🟡 opóźniony lub słaby sygnał (< −95 dBm) · 🔴 brak odbioru
+      - type: energy-date-selection
+      - type: energy-water-graph
+        title: Zużycie wody (panel Energia)
+      - type: statistics-graph
+        title: Zużycie dzienne
+        chart_type: bar
+        period: day
+        days_to_show: 30
+        stat_types:
+          - change
+        entities:
+          - sensor.apator_12345678

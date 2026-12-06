@@ -1,0 +1,7 @@
+# Broker MQTT używany przez Home Assistant. Jedna opcja na linię.
+# TLS: port 8883 i certyfikat CA brokera. Bez TLS hasło i odczyty idą jawnym tekstem.
+-h 192.0.2.10
+-p 8883
+--cafile /etc/apator-gateway/ca.crt
+-u apator_gateway
+-P ZASTAP_HASLEM

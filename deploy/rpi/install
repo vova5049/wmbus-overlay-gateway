@@ -1,0 +1,50 @@
+#!/bin/bash
+set -euo pipefail
+
+if (( EUID != 0 )); then
+    echo "Uruchom instalator przez sudo na Raspberry Pi." >&2
+    exit 2
+fi
+
+source_dir="$(cd -- "$(dirname -- "$0")" && pwd)"
+repo_dir="$(cd -- "$source_dir/../.." && pwd)"
+install_dir=/usr/local/lib/apator-gateway
+config_dir=/etc/apator-gateway
+account=apator-gateway
+
+for command in "${OPENOCD_BIN:-openocd}" "${WMBUSMETERS_BIN:-wmbusmeters}" mosquitto_pub python3 systemctl udevadm; do
+    command -v "$command" >/dev/null || { echo "Brakuje polecenia $command." >&2; exit 2; }
+done
+"${OPENOCD_BIN:-openocd}" -f "$repo_dir/tools/apator_stm8l052c6.cfg" -c shutdown
+
+if ! id "$account" >/dev/null 2>&1; then
+    useradd --system --user-group --no-create-home --shell /usr/sbin/nologin "$account"
+fi
+
+install -d -m 0755 "$install_dir"
+install -d -m 0750 -o root -g "$account" "$config_dir" "$config_dir/wmbusmeters.d"
+install -m 0755 "$source_dir/run" "$install_dir/run"
+install -m 0644 "$source_dir/publish_mqtt.py" \
+    "$repo_dir/tools/apator_stm8l052c6.cfg" "$repo_dir/tools/apator_wmbus_gateway.tcl" "$install_dir/"
+install -m 0644 "$source_dir/apator-wmbus-gateway.service" /etc/systemd/system/
+install -m 0644 "$source_dir/99-apator-gateway.rules" /etc/udev/rules.d/
+install -m 0644 "$source_dir/apator-gateway.logrotate" /etc/logrotate.d/apator-gateway
+
+install_config() {
+    local source="$1" destination="$2"
+    if [[ ! -e "$destination" ]]; then
+        install -m 0640 -o root -g "$account" "$source" "$destination"
+    fi
+}
+
+install_config "$source_dir/wmbusmeters.conf" "$config_dir/wmbusmeters.conf"
+install_config "$source_dir/apator.conf.example" "$config_dir/wmbusmeters.d/apator.conf"
+install_config "$source_dir/mosquitto_pub.example" "$config_dir/mosquitto_pub"
+install_config "$source_dir/calibration.example" "$config_dir/calibration"
+install_config "$source_dir/names.example" "$config_dir/names"
+install_config "$source_dir/virtual.example" "$config_dir/virtual"
+install_config "$source_dir/gateway.env.example" "$config_dir/gateway.env"
+
+systemctl daemon-reload
+udevadm control --reload-rules
+echo "Ustaw STLINK_SERIAL w $config_dir/gateway.env, broker MQTT i identyfikatory nakładek w $config_dir. Następnie podłącz ST-LINK."

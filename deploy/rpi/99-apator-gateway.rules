@@ -1,0 +1,1 @@
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0483", ATTR{idProduct}=="3748", GROUP="apator-gateway", MODE="0660", SYMLINK+="apator_stlink", TAG+="systemd", ENV{SYSTEMD_ALIAS}+="/dev/apator_stlink", ENV{SYSTEMD_WANTS}+="apator-wmbus-gateway.service"

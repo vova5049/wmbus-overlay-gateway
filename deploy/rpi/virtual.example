@@ -1,0 +1,4 @@
+# Liczniki wirtualne: <id> <licznik_główny> <podlicznik>...
+# Wartość = główny − suma podliczników (skala liczydeł, z kalibracją).
+# Przykład: odbiór bez własnego wodomierza za licznikiem głównym.
+# hot_water 12345679 12345678 12345680

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "path": "LICENSE",
+      "line_sha256": "eb77761e3ff0410c85f187774d28f5ddf97008008ab1e74ebaddf67275449ced",
+      "reason": "Approved public author identity."
+    },
+    {
+      "path": "git:author_name",
+      "line_sha256": "a9ecc5720e769c68cd5d2f1bf84f5fffbdf68eaad3939cb97f9eda7467ab0c1e",
+      "reason": "Approved public GitHub handle."
+    },
+    {
+      "path": "git:committer_name",
+      "line_sha256": "a9ecc5720e769c68cd5d2f1bf84f5fffbdf68eaad3939cb97f9eda7467ab0c1e",
+      "reason": "Approved public GitHub handle."
+    }
+  ]
+}

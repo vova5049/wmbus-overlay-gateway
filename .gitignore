@@ -1,0 +1,8 @@
+build/
+opt0*.bin
+readback.bin
+*.rtlwmbus
+__pycache__/
+.pytest_cache/
+*.pyc
+*Zone.Identifier
