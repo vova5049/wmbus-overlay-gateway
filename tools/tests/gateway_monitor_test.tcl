@@ -68,5 +68,11 @@ dict set ::mem 0x0416 99
 set ::hook [list 0x0413 {{6 12} {4 10} {5 11}}]
 lassign [apator_gateway_snapshot 3 [concat 100 20 0x44 0x01 0x06 1 2 3 4 5 7 0x7A 9 0 0 0 0]] h e r
 if {$r != 0} { puts "FAIL slot rewrite during signature read: restarted=$r"; incr failed }
+# The rewritten slot is the only sign of a newer frame (other slots empty).
+setslots {{3 9} {-1} {-1}}
+dict set ::mem 0x0416 99
+set ::hook [list 0x0413 {{4 12} {-1} {-1}}]
+lassign [apator_gateway_snapshot 3 [concat 100 20 0x44 0x01 0x06 1 2 3 4 5 7 0x7A 9 0 0 0 0]] h e r
+if {$r != 0} { puts "FAIL only rewritten slot shows a newer frame: restarted=$r"; incr failed }
 if {$failed} { exit 1 }
 puts "PASS apator_gateway_snapshot"

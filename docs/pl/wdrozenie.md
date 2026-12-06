@@ -63,7 +63,10 @@ po rotacji i uruchom usługę ponownie:
 
 Dziennik usługi (`journalctl`) też może zawierać pełny telegram: `wmbusmeters` wypisuje go
 przy błędzie dekodowania. Nie publikuj takiego wpisu (np. w zgłoszeniu błędu) bez usunięcia
-identyfikatora i danych. Retencję dziennika ustawia `journald` (np. `journalctl --vacuum-time=14d`).
+identyfikatora i danych. Stałą retencję ustawia `MaxRetentionSec=14day` w sekcji `[Journal]`
+pliku `/etc/systemd/journald.conf`, a po zmianie `sudo systemctl restart systemd-journald`.
+Ustawienie obejmuje cały dziennik systemu, także inne usługi. `journalctl --vacuum-time=14d`
+jednorazowo usuwa tylko zarchiwizowane pliki dziennika starsze niż 14 dni.
 
 Kontrola pracy:
 

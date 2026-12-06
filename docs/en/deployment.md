@@ -63,7 +63,10 @@ file and its rotated copies, and start the service again:
 
 The service journal (`journalctl`) can also contain a full telegram: `wmbusmeters` prints it
 when decoding fails. Do not publish such an entry (for example in a bug report) before you remove
-the ID and the data. `journald` sets the journal retention (for example `journalctl --vacuum-time=14d`).
+the ID and the data. Set a persistent retention with `MaxRetentionSec=14day` in the `[Journal]`
+section of `/etc/systemd/journald.conf`, then run `sudo systemctl restart systemd-journald`.
+The setting applies to the whole system journal, also to other services. `journalctl --vacuum-time=14d`
+removes only archived journal files older than 14 days, once.
 
 Check the service:
 
